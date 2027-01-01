@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>publikSHOPPING – Einladung & Download</title>
+<style>
+:root{color-scheme:light;--blue:#006e97;--ink:#16334a;background:#f2f6f7;font-family:system-ui,sans-serif;color:var(--ink)}*{box-sizing:border-box}body{margin:0;padding:16px}main{max-width:480px;margin:4vh auto;background:white;border:1px solid #dfe7ea;border-radius:20px;padding:24px;box-shadow:0 12px 40px #16334a12}h1{font-size:clamp(25px,7vw,34px);letter-spacing:-1px;margin:0;color:var(--blue)}h1 span{color:#c13d40}h2{font-size:24px;margin:22px 0 8px}p{line-height:1.55}a,button{display:block;width:100%;text-align:center;border-radius:12px;padding:14px 10px;margin-top:12px;text-decoration:none;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--blue);color:var(--blue);background:white}#open{background:var(--blue);color:white}#download{background:#edf8fb}#manual{margin-top:24px;padding-top:16px;border-top:1px solid #dfe7ea}#family-code{display:block;width:100%;font:inherit;color:var(--ink);border:1px solid #b9c9d0;border-radius:8px;padding:10px;overflow-wrap:anywhere;user-select:all;white-space:normal}small{display:block;color:#526474;margin-top:18px;line-height:1.5}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1>publik<span>SHOPPING</span></h1>
+<h2 id="heading">Einkaufsliste herunterladen</h2>
+<p id="message">Installiere die aktuelle Android-App direkt aus dem offiziellen GitHub-Repository.</p>
+<a id="open" hidden>Familie in der App öffnen</a>
+<a id="download" href="https://github.com/MichaelMGK/publikSHOPPING-Downloads/releases/latest/download/publikEinkaufapp.apk">App herunterladen (Android)</a>
+<section id="manual" hidden><strong>Falls die App nicht geöffnet wird</strong><p>Familiencode kopieren und in der App unter Familie &amp; Mitglieder → Vorhandene Familie verbinden einfügen.</p><code id="family-code"></code><button id="copy" type="button">Familiencode kopieren</button><small id="copyStatus" role="status"></small></section>
+<small>Die Familientabelle bleibt privat. Ein Familiencode allein erteilt keine Freigabe. Der Hauptaccount muss deinem Google-Konto zuvor Schreibzugriff erteilen.</small>
+<noscript>Aktiviere JavaScript, um eine Familieneinladung zu öffnen. Der App-Download funktioniert auch ohne JavaScript.</noscript>
+</main><script>
+'use strict';
+const id=location.hash.slice(1);
+if(/^[A-Za-z0-9_-]{20,120}$/.test(id)){
+ document.getElementById('heading').textContent='Gemeinsam einkaufen';
+ document.getElementById('message').textContent='Wenn die App schon installiert ist, öffne die Familie direkt. Andernfalls lade die App herunter, installiere sie und öffne diese Einladung danach erneut.';
+ const link=document.getElementById('open');link.href='publikshopping://join?sheet='+encodeURIComponent(id);link.hidden=false;
+ document.getElementById('family-code').textContent=id;document.getElementById('manual').hidden=false;
+ document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(id);document.getElementById('copyStatus').textContent='Familiencode kopiert.';}catch{document.getElementById('copyStatus').textContent='Bitte den angezeigten Code markieren und kopieren.';}};
+}else if(id){document.getElementById('message').textContent='Der Familiencode ist ungültig. Bitte um eine neue Einladung. Die App kannst du unabhängig davon herunterladen.';}
+</script></body></html>
