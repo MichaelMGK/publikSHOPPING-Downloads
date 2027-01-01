@@ -1,0 +1,53 @@
+name: Signiertes APK-Release veröffentlichen
+on:
+  push:
+    branches: ['release/v*']
+    paths: ['publikEinkaufapp.apk', 'publikEinkaufapp.apk.sha256', '.github/workflows/release.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publikshopping-official-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: APK prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict publikEinkaufapp.apk.sha256
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" >/dev/null
+          bt="$sdk/build-tools/35.0.0"
+          "$bt/apksigner" verify --verbose --print-certs publikEinkaufapp.apk > signature.txt
+          grep -Eiq '^Signer #1 certificate SHA-256 digest: 61b5d5295187f68feb172715844a42683273ca3e291d2054c3c85e1cfcafdb04$' signature.txt
+          perm="$("$bt/aapt" dump permissions publikEinkaufapp.apk)"
+          if grep -Eq 'REQUEST_INSTALL_PACKAGES|INSTALL_PACKAGES|READ_SMS|SEND_SMS|READ_CONTACTS|SYSTEM_ALERT_WINDOW|QUERY_ALL_PACKAGES|MANAGE_EXTERNAL_STORAGE' <<< "$perm"; then exit 1; fi
+          badging="$("$bt/aapt" dump badging publikEinkaufapp.apk)"
+          line="${badging%%$'\n'*}"
+          version="$(sed -nE "s/^package: name='de[.]einkaufsliste[.]familie' versionCode='([0-9]+)' versionName='([A-Za-z0-9.-]+)'.*/\2/p" <<< "$line")"
+          code="$(sed -nE "s/^package: name='de[.]einkaufsliste[.]familie' versionCode='([0-9]+)' versionName='([A-Za-z0-9.-]+)'.*/\1/p" <<< "$line")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[1-9][0-9]{0,8}$ ]]
+          tag="v$version-build$code"
+          [[ "$GITHUB_REF_NAME" == "release/$tag" ]]
+          printf 'RELEASE_TAG=%s\nRELEASE_NAME=%s\nRELEASE_CODE=%s\n' "$tag" "$version" "$code" >> "$GITHUB_ENV"
+      - name: Geprüfte APK als Release veröffentlichen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == "MichaelMGK/publikSHOPPING-Downloads" ]]
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release existiert bereits; keine automatische Überschreibung."
+            exit 1
+          fi
+          latest="$(gh release list --limit 100 --json tagName,isDraft,isPrerelease --jq '[.[] | select(.isDraft == false and .isPrerelease == false) | .tagName | capture("-build(?<code>[0-9]+)$") | .code | tonumber] | max // 0')"
+          (( RELEASE_CODE > latest ))
+          gh release create "$RELEASE_TAG" publikEinkaufapp.apk publikEinkaufapp.apk.sha256 --target "$GITHUB_SHA" --draft --title "publikSHOPPING $RELEASE_NAME" --notes "Signierte Android-App, Build $RELEASE_CODE. SHA-256-Prüfsumme liegt bei."
+          gh release edit "$RELEASE_TAG" --draft=false --latest
+          echo "Veröffentlicht: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/publikEinkaufapp.apk" >> "$GITHUB_STEP_SUMMARY"
