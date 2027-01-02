@@ -48,6 +48,6 @@ jobs:
           fi
           latest="$(gh release list --limit 100 --json tagName,isDraft,isPrerelease --jq '[.[] | select(.isDraft == false and .isPrerelease == false) | .tagName | capture("-build(?<code>[0-9]+)$") | .code | tonumber] | max // 0')"
           (( RELEASE_CODE > latest ))
-          gh release create "$RELEASE_TAG" publikEinkaufapp.apk publikEinkaufapp.apk.sha256 --target "$GITHUB_SHA" --draft --title "publikSHOPPING $RELEASE_NAME" --notes "Signierte Android-App, Build $RELEASE_CODE. SHA-256-Prüfsumme liegt bei."
+          gh release create "$RELEASE_TAG" publikEinkaufapp.apk publikEinkaufapp.apk.sha256 --target "$GITHUB_SHA" --draft --title "publikSHOPPING $RELEASE_NAME" --notes-file RELEASE_NOTES.md
           gh release edit "$RELEASE_TAG" --draft=false --latest
           echo "Veröffentlicht: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/publikEinkaufapp.apk" >> "$GITHUB_STEP_SUMMARY"

@@ -1,8 +1,12 @@
-# publikSHOPPING 3.3.0 (Build 3300)
+# publikSHOPPING 3.4.0 (Build 3400)
 
-- Sieben Einstellungsgruppen; doppelte Administrations-, Download- und Freigabewege entfernt.
-- Familienverwaltung kontextabhängig: Beitritt oder Wiederaufnahme einer Liste, Mitgliederverwaltung, Google-Verbindung zentral und Familienwechsel abbrechbar.
-- Der alte Web-Einladungslink wird nicht mehr erzeugt. Wenn die neue statische GitHub-Pages-Einladungsseite verfügbar ist, wird sie genutzt. Sonst werden der offizielle APK-Link und der Familiencode geteilt; QR-Beitritt in der App bleibt möglich.
-- Einladungsseite mit Kopierfunktion, keine Familie oder Schlüssel auf GitHub gespeichert.
-- KI-Hilfe, Datenschutz und Information aktualisiert. Bestehende Daten und Geräteeinstellungen bleiben erhalten.
-- Signierte Android-App (bisheriger Release-Schlüssel), SHA-256-Prüfsumme beigefügt.
+- Gestaltete Einkaufsliste mit Markenfarben, Familienname, Datum und nach Märkten gruppierten offenen Artikeln einschließlich Mengen.
+- Empfänger und E-Mail-Vorschau vor dem Versand in der App.
+- Direkter HTML- und Textversand über das verbundene Google-Konto (Gmail API, separate Sendefreigabe; kein Posteingangszugriff).
+- Alternativ Android-Teilen-Menü mit Klartext und optionaler HTML-Darstellung, abhängig von der Ziel-App.
+- Keine automatische Wiederholung; Versandbestätigung erst nach Gmail-Erfolg. Vor erneutem Versuch bei unklarem Status bitte „Gesendet“ in Gmail prüfen.
+- Ausgabenberichte und Familiendaten bleiben unverändert.
+
+Voraussetzung für Direktversand: aktivierte Gmail API im bestehenden OAuth-Projekt und erteilte gmail.send-Berechtigung. Google kann eine OAuth-Verifizierung für externe Nutzer verlangen. Teilen über andere Apps bleibt verfügbar.
+
+Signierte Android-App (bisheriger Release-Schlüssel), SHA-256-Prüfsumme beigefügt.
